@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assignment 3 · Map Viewer</title>
+  <style>__CSS__</style>
+</head>
+<body>
+<main id="app">
+  <canvas id="view" tabindex="0" aria-label="3D point cloud. Drag to look; W A S D move; Q E move down and up."></canvas>
+  <header id="toolbar" class="bar">
+    <strong class="brand">Map Viewer</strong>
+    <select id="scene" aria-label="Map" hidden></select>
+    <div id="method-controls" class="segmented" aria-label="Disparity method" hidden><button id="method-integer" aria-pressed="false" title="Assignment baseline: integer SSD with left–right consistency">Integer SSD</button><button id="method-zncc" aria-pressed="false" hidden title="Integer ZNCC with the same block size, left–right check, poses and map settings">ZNCC</button><button id="method-temporal" aria-pressed="false" hidden title="Same SSD disparities, with temporal selection only">SSD + temporal</button><button id="method-subpixel" aria-pressed="false">Quadratic subpixel</button><button id="method-improved" aria-pressed="false" hidden title="Earlier Census/SGM and temporal pipeline">Earlier improved</button><button id="method-obstacle" aria-pressed="false" hidden>Ground / obstacles</button></div>
+    <button id="outputs-button" aria-controls="outputs" hidden>Outputs</button>
+    <button id="open" title="Open a PLY map or camera-path JSON">Open map</button>
+    <span class="divider"></span>
+    <div class="segmented" aria-label="Camera mode"><button id="fly" class="selected" aria-pressed="true">Fly</button><button id="orbit" aria-pressed="false">Orbit</button></div>
+    <button id="home" title="Return to the selected supplied camera, or fit the map">Reset</button>
+    <button id="fit" title="Fit the whole map">Fit</button>
+    <button id="top" title="View from above">Top</button>
+    <button id="settings-button" aria-expanded="false" aria-controls="settings">Settings</button>
+    <button id="help-button" aria-label="Controls and help">?</button>
+  </header>
+  <section id="settings" class="panel" hidden aria-label="View settings">
+    <label>Point size <output id="size-value">3 px</output><input id="size" type="range" min="1" max="8" step="0.5" value="3"></label>
+    <label>Fly speed <output id="speed-value">5 m/s</output><input id="speed" type="range" min="-1" max="2" step="0.05" value="0.7"></label>
+    <label class="check"><input id="path" type="checkbox" checked> Supplied camera path</label>
+    <label class="check"><input id="axes" type="checkbox"> Origin axes</label>
+    <button id="lock" title="Optional mouse capture. Escape releases it.">Capture mouse</button>
+    <button id="save" title="Save the current view as an image">Save PNG</button>
+  </section>
+  <section id="empty" class="empty"><div class="drop-icon" aria-hidden="true">＋</div><h1>Drop a PLY map</h1><p>or choose <button id="open-empty">Open map</button></p></section>
+  <div id="drop" class="drop" hidden>Drop map or camera path</div>
+  <div id="message" class="message" role="status" hidden></div>
+  <footer class="bottom">
+    <div id="camera-controls" class="camera-controls" hidden><span>Camera</span><button id="prev" aria-label="Previous camera">‹</button><input id="frame" aria-label="Supplied camera" type="range" min="0" max="0" value="0"><button id="next" aria-label="Next camera">›</button><output id="frame-value"></output></div>
+    <div id="map-legend" class="semantic-legend" hidden><span class="ground">● Ground</span><span class="obstacle">● Above ground</span><span class="uncertain">● Other</span></div><div class="status"><span id="map-status">No map loaded</span><span id="hint">Drag to look · WASD move · Q/E down/up · Shift faster</span></div>
+  </footer>
+</main>
+<input id="files" type="file" accept=".ply,.json" multiple hidden>
+<dialog id="outputs" aria-labelledby="outputs-title">
+  <header><h2 id="outputs-title">Quadratic refinement</h2><button id="outputs-close" aria-label="Close outputs">×</button></header>
+  <label id="outputs-comparison-label" class="output-select" hidden>Comparison <select id="outputs-comparison" aria-label="Output comparison"></select></label>
+  <p id="outputs-note" class="muted"></p>
+  <table id="outputs-table"><thead><tr><th scope="col">Measure</th><th id="outputs-baseline-heading" scope="col">Integer SSD</th><th id="outputs-method-heading" scope="col">Quadratic subpixel</th></tr></thead><tbody id="outputs-metrics"></tbody></table>
+  <div id="outputs-gallery" hidden>
+    <label class="output-select">Figure <select id="outputs-figure" aria-label="Comparison figure"></select></label>
+    <figure><img id="outputs-image" alt=""><figcaption id="outputs-caption"></figcaption></figure>
+  </div>
+</dialog>
+<dialog id="help">
+  <header><h2>Move around the map</h2><button id="help-close" aria-label="Close help">×</button></header>
+  <dl><dt>Fly</dt><dd>Drag to look. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move. <kbd>Q</kbd>/<kbd>E</kbd> down/up. Hold <kbd>Shift</kbd> for 4× speed. Scroll to change speed.</dd><dt>Orbit</dt><dd>Drag to rotate. Right-drag or Shift-drag to pan. Scroll to zoom.</dd><dt>Compare</dt><dd>Switch methods without moving the camera. Outputs contains generated comparison figures and measurements.</dd><dt>Camera</dt><dd>The slider jumps to a supplied camera pose. You can fly freely from there.</dd><dt>Open</dt><dd>Drop a PLY file. Optionally add its <code>camera_path.json</code>. Coordinates: x right, y down, z forward; distances in meters.</dd></dl>
+  <p class="muted">Click the map before using keys. Optional mouse capture releases with <kbd>Esc</kbd>. The viewer runs locally; files are not uploaded.</p>
+  <div id="credits" class="muted"></div>
+</dialog>
+<script id="map-data" type="application/json">__DATA__</script>
+<script>__JS__</script>
+</body>
+</html>
